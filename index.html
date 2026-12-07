@@ -125,6 +125,14 @@
     box-shadow:0 12px 26px rgba(214,0,109,.30);
   }
   .btn:active{transform:scale(.99)}
+  .btn:disabled{opacity:.65;cursor:wait;box-shadow:none}
+  .btn-claro:disabled{opacity:.65;cursor:wait}
+  .erro-geral{
+    display:none;background:#fde7f1;border:1.5px solid var(--pink-line);
+    color:#b0004f;font-size:13.5px;font-weight:500;line-height:1.5;
+    border-radius:12px;padding:12px 14px;margin:0 0 16px;
+  }
+  .erro-geral.visivel{display:block}
   .presente{
     display:flex;gap:12px;align-items:flex-start;background:var(--pink-soft);
     border:1.5px dashed var(--pink);border-radius:16px;padding:14px 16px;margin-bottom:18px;
@@ -214,7 +222,23 @@
         <input type="tel" id="telefone" name="telefone" placeholder="(00) 00000-0000" autocomplete="tel" inputmode="tel" />
         <p class="erro" id="erro-telefone">Escreva seu telefone completo, com DDD.</p>
       </div>
-      <button type="submit" class="btn">Criar meu cartão e ganhar 1 selinho</button>
+      <p class="erro-geral" id="erro-criar" role="alert"></p>
+      <button type="submit" class="btn" id="btn-criar">Criar meu cartão e ganhar 1 selinho</button>
+    </form>
+  </section>
+
+  <!-- ======= VER MEU CARTÃO (só aparece com a planilha ligada) ======= -->
+  <section class="bloco oculto" id="bloco-buscar">
+    <h2>Já tem cartão?</h2>
+    <p class="sub">Digite o telefone que você usou quando criou o cartão para ver seus selinhos guardados.</p>
+    <form id="form-buscar" novalidate>
+      <div class="campo">
+        <label for="telefone-busca">Seu telefone (WhatsApp)</label>
+        <input type="tel" id="telefone-busca" name="telefone-busca" placeholder="(00) 00000-0000" autocomplete="tel" inputmode="tel" />
+        <p class="erro" id="erro-busca">Escreva seu telefone completo, com DDD.</p>
+      </div>
+      <p class="erro-geral" id="erro-buscar" role="alert"></p>
+      <button type="submit" class="btn-claro" id="btn-buscar" style="margin-top:0">Ver meu cartão</button>
     </form>
   </section>
 
@@ -223,7 +247,7 @@
     <div class="check" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
     </div>
-    <h2>Cartão criado! 🎉</h2>
+    <h2 id="titulo-sucesso">Cartão criado! 🎉</h2>
     <p id="texto-sucesso">Prontinho! Seu cartão já nasceu com <strong>1 selinho</strong>. A cada visita, a Jéssica marca mais um selinho pra você — juntou 10, a próxima unha é <strong>grátis</strong>.</p>
   </section>
 
@@ -304,9 +328,29 @@
   /* ============================================================
      LIGAÇÃO COM A PLANILHA DO GOOGLE
      ------------------------------------------------------------
-     Quando a planilha estiver pronta, cole o link dela entre
-     as aspas da linha abaixo (no lugar do vazio) para ligar
-     este cartão à planilha. Por enquanto fica vazio.
+     Cole entre as aspas da linha abaixo o endereço do
+     APLICATIVO DA WEB do Apps Script da planilha — é o link
+     que termina em /exec, gerado em "Implantar > Aplicativo
+     da web" dentro do editor de script da planilha.
+     NÃO é o link da planilha aberta (aquele da barra do
+     navegador): com o link da planilha o cartão não salva.
+
+     A planilha tem, na primeira linha, as colunas:
+       Nome | Telefone | Selinhos
+
+     Como a página conversa com a planilha:
+     - Criar o cartão: POST com Content-Type text/plain e corpo
+       JSON {acao:"criar", nome, telefone}. A planilha responde
+       com o cartão guardado — 1 selinho na primeira vez, ou o
+       número de selinhos já guardado se o telefone já existir.
+     - Ver o cartão de novo: GET
+       LINK?acao=buscar&telefone=NUMERO (só os números).
+     O telefone é sempre comparado só pelos números, sem
+     parênteses, espaços ou traço.
+
+     Enquanto LINK_DA_PLANILHA estiver vazio, a página fica em
+     modo de teste: o cartão vale só nesta visita e nada é
+     guardado na planilha.
      ============================================================ */
   var LINK_DA_PLANILHA = "";
 
@@ -320,20 +364,100 @@
   var inputTel = document.getElementById('telefone');
   var erroNome = document.getElementById('erro-nome');
   var erroTel = document.getElementById('erro-telefone');
+  var btnCriar = document.getElementById('btn-criar');
+  var erroCriar = document.getElementById('erro-criar');
+  var textoBtnCriar = btnCriar.textContent;
+
+  var formBuscar = document.getElementById('form-buscar');
+  var inputBusca = document.getElementById('telefone-busca');
+  var erroBuscaCampo = document.getElementById('erro-busca');
+  var erroBuscar = document.getElementById('erro-buscar');
+  var btnBuscar = document.getElementById('btn-buscar');
+  var textoBtnBuscar = btnBuscar.textContent;
+
+  var planilhaLigada = LINK_DA_PLANILHA.trim() !== '';
+
+  // Telefone só com os números — é assim que ele é comparado
+  // e procurado na planilha.
+  function soNumeros(valor) {
+    return (valor || '').replace(/\D/g, '');
+  }
+
+  // Deixa o telefone bonito para mostrar no cartão: (00) 00000-0000
+  function formatarTelefone(digitos) {
+    var d = soNumeros(digitos).slice(0, 11);
+    if (d.length > 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2, d.length - 4) + '-' + d.slice(-4);
+    if (d.length > 2) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+    if (d.length > 0) return '(' + d;
+    return d;
+  }
+
+  // Lê a resposta da planilha e monta o cartão a partir dela.
+  // Aceita os campos nome/telefone/selinhos que a planilha devolve.
+  function cartaoDaResposta(dados, nomeDigitado, telefoneDigitado) {
+    if (!dados || typeof dados !== 'object') return null;
+    if (dados.ok === false || dados.erro) return null;
+    var selinhos = parseInt(dados.selinhos, 10);
+    if (isNaN(selinhos)) selinhos = parseInt(dados.selos, 10);
+    if (isNaN(selinhos) || selinhos < 0) return null;
+    if (selinhos > TOTAL_SELINHOS) selinhos = TOTAL_SELINHOS;
+    return {
+      nome: (dados.nome && String(dados.nome).trim()) || nomeDigitado,
+      telefone: formatarTelefone(dados.telefone || telefoneDigitado),
+      selinhos: selinhos,
+      jaExistia: selinhos > 1 || dados.existente === true || dados.jaExistia === true
+    };
+  }
+
+  function lerResposta(resp) {
+    return resp.text().then(function (texto) {
+      try { return JSON.parse(texto); } catch (e) { return null; }
+    });
+  }
+
+  // Cria o cartão na planilha (ou traz o que já existe para
+  // aquele telefone). Devolve o cartão guardado.
+  function criarNaPlanilha(nome, digitos) {
+    return fetch(LINK_DA_PLANILHA, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ acao: 'criar', nome: nome, telefone: digitos })
+    }).then(lerResposta).then(function (dados) {
+      var cartao = cartaoDaResposta(dados, nome, digitos);
+      if (!cartao) throw new Error('resposta-invalida');
+      return cartao;
+    });
+  }
+
+  // Busca na planilha o cartão guardado para aquele telefone.
+  function buscarNaPlanilha(digitos) {
+    var url = LINK_DA_PLANILHA +
+      (LINK_DA_PLANILHA.indexOf('?') === -1 ? '?' : '&') +
+      'acao=buscar&telefone=' + encodeURIComponent(digitos);
+    return fetch(url, { method: 'GET' }).then(lerResposta).then(function (dados) {
+      if (dados && dados.encontrado === false) return null;
+      return cartaoDaResposta(dados, '', digitos);
+    });
+  }
 
   // Ícone de esmalte usado dentro de cada selinho
   var iconeEsmalte = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2h4v3h-4zM9.5 6h5c.8 2.3 2 3.9 2 6.6A4.5 4.5 0 0 1 12 17.1a4.5 4.5 0 0 1-4.5-4.5c0-2.7 1.2-4.3 2-6.6zM7 19.5h10V21a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z" transform="translate(0 -1) scale(0.95)"/></svg>';
   var iconeCoracao = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" transform="scale(0.92) translate(1 1)"/></svg>';
 
   // Máscara simples de telefone brasileiro: (00) 00000-0000
-  inputTel.addEventListener('input', function () {
-    var d = inputTel.value.replace(/\D/g, '').slice(0, 11);
-    var out = d;
-    if (d.length > 6) out = '(' + d.slice(0, 2) + ') ' + d.slice(2, d.length - 4) + '-' + d.slice(-4);
-    else if (d.length > 2) out = '(' + d.slice(0, 2) + ') ' + d.slice(2);
-    else if (d.length > 0) out = '(' + d;
-    inputTel.value = out;
-  });
+  function aplicarMascara(campo) {
+    campo.addEventListener('input', function () {
+      campo.value = formatarTelefone(campo.value);
+    });
+  }
+  aplicarMascara(inputTel);
+  aplicarMascara(inputBusca);
+
+  // O bloco "Já tem cartão?" só faz sentido com a planilha ligada:
+  // é por ele que a cliente reabre o cartão guardado.
+  if (planilhaLigada) {
+    document.getElementById('bloco-buscar').classList.remove('oculto');
+  }
 
   function desenharSelinhos(qtd) {
     var caixa = document.getElementById('selinhos');
@@ -363,11 +487,26 @@
   function mostrarCartao() {
     document.getElementById('cartao-nome').textContent = cartaoAtual.nome;
     document.getElementById('cartao-telefone').textContent = cartaoAtual.telefone;
-    document.getElementById('texto-sucesso').innerHTML =
-      'Prontinho, <strong>' + cartaoAtual.nome.split(' ')[0] + '</strong>! Seu cartão já nasceu com ' +
-      '<strong>1 selinho</strong>. A cada visita, a Jéssica marca mais um selinho pra você — juntou 10, a próxima unha é <strong>grátis</strong>.';
+    var primeiroNome = document.createElement('span');
+    primeiroNome.textContent = cartaoAtual.nome.split(' ')[0];
+    var titulo = document.getElementById('titulo-sucesso');
+    var texto = document.getElementById('texto-sucesso');
+    if (cartaoAtual.jaExistia) {
+      titulo.textContent = 'Seu cartão de volta! 💖';
+      texto.innerHTML =
+        'Que bom te ver de novo, <strong></strong>! Este é o cartão que já estava guardado ' +
+        'pra você, com <strong>' + cartaoAtual.selinhos + (cartaoAtual.selinhos === 1 ? ' selinho' : ' selinhos') +
+        '</strong>. A cada visita, a Jéssica marca mais um — juntou 10, a próxima unha é <strong>grátis</strong>.';
+    } else {
+      titulo.textContent = 'Cartão criado! 🎉';
+      texto.innerHTML =
+        'Prontinho, <strong></strong>! Seu cartão já nasceu com ' +
+        '<strong>1 selinho</strong>. A cada visita, a Jéssica marca mais um selinho pra você — juntou 10, a próxima unha é <strong>grátis</strong>.';
+    }
+    texto.querySelector('strong').appendChild(primeiroNome);
     desenharSelinhos(cartaoAtual.selinhos);
     document.getElementById('bloco-criar').classList.add('oculto');
+    document.getElementById('bloco-buscar').classList.add('oculto');
     document.getElementById('bloco-sucesso').classList.add('visivel');
     var cartaoEl = document.getElementById('cartao');
     cartaoEl.classList.remove('oculto');
@@ -378,33 +517,84 @@
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var nome = inputNome.value.trim();
-    var digitos = inputTel.value.replace(/\D/g, '');
+    var digitos = soNumeros(inputTel.value);
 
     var okNome = nome.length >= 2;
     var okTel = digitos.length >= 10;
     erroNome.classList.toggle('visivel', !okNome);
     erroTel.classList.toggle('visivel', !okTel);
+    erroCriar.classList.remove('visivel');
     if (!okNome || !okTel) return;
 
-    // Cria o cartão já com 1 selinho de boas-vindas
-    cartaoAtual = { nome: nome, telefone: inputTel.value, selinhos: 1 };
-
-    // Quando LINK_DA_PLANILHA for preenchido, é aqui que o
-    // cadastro da cliente será enviado para a planilha.
-    if (LINK_DA_PLANILHA) {
-      // Ligação com a planilha será ativada aqui.
+    // Modo de teste (LINK_DA_PLANILHA vazio): o cartão vale só
+    // nesta visita, já com 1 selinho de boas-vindas.
+    if (!planilhaLigada) {
+      cartaoAtual = { nome: nome, telefone: inputTel.value, selinhos: 1, jaExistia: false };
+      mostrarCartao();
+      return;
     }
 
-    mostrarCartao();
+    // Com a planilha ligada: envia o cadastro e mostra o cartão
+    // com os selinhos que voltarem guardados — 1 na primeira vez,
+    // ou o número que já existia para esse telefone.
+    btnCriar.disabled = true;
+    btnCriar.textContent = 'Criando seu cartão...';
+    criarNaPlanilha(nome, digitos).then(function (cartao) {
+      btnCriar.disabled = false;
+      btnCriar.textContent = textoBtnCriar;
+      cartaoAtual = cartao;
+      mostrarCartao();
+    }).catch(function () {
+      btnCriar.disabled = false;
+      btnCriar.textContent = textoBtnCriar;
+      erroCriar.textContent = 'Não consegui falar com a planilha agora. Confira sua internet e tente de novo — seu cartão ainda não foi criado.';
+      erroCriar.classList.add('visivel');
+    });
+  });
+
+  // Reabrir o cartão guardado: busca pelo telefone (só números).
+  formBuscar.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var digitos = soNumeros(inputBusca.value);
+    var okTel = digitos.length >= 10;
+    erroBuscaCampo.classList.toggle('visivel', !okTel);
+    erroBuscar.classList.remove('visivel');
+    if (!okTel || !planilhaLigada) return;
+
+    btnBuscar.disabled = true;
+    btnBuscar.textContent = 'Buscando seu cartão...';
+    buscarNaPlanilha(digitos).then(function (cartao) {
+      btnBuscar.disabled = false;
+      btnBuscar.textContent = textoBtnBuscar;
+      if (!cartao) {
+        erroBuscar.textContent = 'Não achei nenhum cartão com esse telefone. Confira o número — ou crie seu cartão aqui em cima.';
+        erroBuscar.classList.add('visivel');
+        return;
+      }
+      cartao.jaExistia = true;
+      cartaoAtual = cartao;
+      mostrarCartao();
+    }).catch(function () {
+      btnBuscar.disabled = false;
+      btnBuscar.textContent = textoBtnBuscar;
+      erroBuscar.textContent = 'Não consegui falar com a planilha agora. Confira sua internet e tente de novo.';
+      erroBuscar.classList.add('visivel');
+    });
   });
 
   document.getElementById('btn-novo').addEventListener('click', function () {
     cartaoAtual = null;
     form.reset();
+    formBuscar.reset();
+    erroCriar.classList.remove('visivel');
+    erroBuscar.classList.remove('visivel');
     document.getElementById('bloco-sucesso').classList.remove('visivel');
     document.getElementById('cartao').classList.add('oculto');
     document.getElementById('btn-novo').classList.add('oculto');
     document.getElementById('bloco-criar').classList.remove('oculto');
+    if (planilhaLigada) {
+      document.getElementById('bloco-buscar').classList.remove('oculto');
+    }
     document.getElementById('bloco-criar').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 </script>
