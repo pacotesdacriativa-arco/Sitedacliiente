@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Cartão Fidelidade — Jéssica Fernandes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#e91e7f;
+    --pink-strong:#d6006d;
+    --pink-bright:#ff3d9a;
+    --pink-soft:#fff0f7;
+    --pink-pale:#ffe3f1;
+    --pink-line:#fbcfe3;
+    --ink:#3d1226;
+    --muted:#8a5a72;
+    --white:#ffffff;
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Poppins",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(700px 420px at 110% -60px, #ffd6ea 0%, transparent 60%),
+      radial-gradient(600px 380px at -120px 30%, #ffe9f4 0%, transparent 55%),
+      #fff7fb;
+    min-height:100vh;
+  }
+  button,input{font:inherit}
+  button,[role="button"],input:not([type="checkbox"],[type="radio"]){min-height:48px}
+
+  .wrap{max-width:520px;margin:0 auto;padding:22px 18px 40px}
+
+  /* ---------- Topo ---------- */
+  .topo{text-align:center;padding:14px 6px 6px}
+  .script{font-family:"Great Vibes",cursive;font-size:52px;line-height:1;color:var(--pink-strong);margin:0}
+  .topo h1{font-family:"Playfair Display",serif;font-size:21px;letter-spacing:.22em;text-transform:uppercase;margin:8px 0 2px;font-weight:700}
+  .topo .servico{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin:0}
+  .divisor{display:flex;align-items:center;gap:10px;justify-content:center;margin:16px auto 4px;max-width:260px}
+  .divisor::before,.divisor::after{content:"";height:1px;flex:1;background:var(--pink-line)}
+  .divisor span{color:var(--pink);font-size:14px}
+  .premio{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--white);border:1.5px solid var(--pink-line);
+    color:var(--pink-strong);font-weight:600;font-size:14px;
+    padding:10px 18px;border-radius:999px;margin-top:12px;
+    box-shadow:0 8px 24px rgba(230,30,127,.10);
+  }
+
+  /* ---------- Cartão visual ---------- */
+  .cartao{
+    margin-top:22px;border-radius:26px;color:#fff;overflow:hidden;
+    background:linear-gradient(135deg,var(--pink-bright) 0%,var(--pink) 48%,var(--pink-strong) 100%);
+    box-shadow:0 22px 44px rgba(214,0,109,.32);
+    position:relative;
+  }
+  .cartao::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(340px 200px at 92% -30px, rgba(255,255,255,.35), transparent 60%);
+  }
+  .cartao-inner{padding:24px 22px 22px;position:relative;z-index:1}
+  .cartao-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .cartao-top .rotulo{font-size:11px;letter-spacing:.24em;text-transform:uppercase;opacity:.85;margin:0}
+  .cartao-top .nome-marca{font-family:"Great Vibes",cursive;font-size:34px;line-height:1.05;margin:2px 0 0}
+  .selo-gratis{
+    background:#fff;color:var(--pink-strong);font-size:11px;font-weight:700;
+    letter-spacing:.06em;text-transform:uppercase;text-align:center;
+    padding:8px 10px;border-radius:12px;line-height:1.35;flex-shrink:0;
+  }
+  .cliente{margin-top:18px}
+  .cliente .quem{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.8;margin:0}
+  .cliente .nome{font-size:19px;font-weight:600;margin:2px 0 0;word-break:break-word}
+  .cliente .tel{font-size:13px;opacity:.9;margin:1px 0 0}
+
+  .selinhos{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:20px;
+  }
+  .selo{
+    aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.16);border:2px dashed rgba(255,255,255,.55);
+    color:rgba(255,255,255,.75);position:relative;
+  }
+  .selo svg{width:46%;height:46%}
+  .selo .num{position:absolute;font-size:10px;font-weight:600;bottom:-1px;right:2px;opacity:.0}
+  .selo.cheio{
+    background:#fff;border:2px solid #fff;color:var(--pink-strong);
+    box-shadow:0 6px 14px rgba(0,0,0,.18);
+  }
+  .selo.premio-selo{background:rgba(255,255,255,.16)}
+  .selo.premio-selo.cheio{background:#ffe45e;border-color:#ffe45e;color:#7a4d00}
+
+  .progresso{margin-top:20px}
+  .progresso .linha{display:flex;justify-content:space-between;font-size:12.5px;font-weight:500}
+  .barra{height:10px;border-radius:999px;background:rgba(255,255,255,.28);margin-top:8px;overflow:hidden}
+  .barra i{display:block;height:100%;width:0%;border-radius:999px;background:#fff;transition:width .7s ease}
+  .cartao .rodape{font-size:12.5px;opacity:.92;margin:14px 0 0;text-align:center}
+
+  /* ---------- Formulário ---------- */
+  .bloco{
+    background:var(--white);border:1px solid #fde4f0;border-radius:var(--radius);
+    padding:24px 22px;margin-top:22px;box-shadow:0 14px 34px rgba(214,0,109,.08);
+  }
+  .bloco h2{font-family:"Playfair Display",serif;font-size:23px;margin:0 0 6px}
+  .bloco p.sub{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 18px}
+  label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+  .campo{margin-bottom:16px}
+  input[type="text"],input[type="tel"]{
+    width:100%;border:2px solid var(--pink-line);border-radius:14px;
+    padding:13px 15px;font-size:16px;color:var(--ink);background:#fffafd;outline:none;
+  }
+  input:focus{border-color:var(--pink);background:#fff;box-shadow:0 0 0 4px rgba(233,30,127,.12)}
+  .erro{display:none;color:#b0004f;font-size:13px;margin-top:6px;font-weight:500}
+  .erro.visivel{display:block}
+  .btn{
+    width:100%;border:0;cursor:pointer;border-radius:14px;
+    background:linear-gradient(135deg,var(--pink-bright),var(--pink-strong));
+    color:#fff;font-weight:700;font-size:16px;padding:15px 18px;min-height:54px;
+    box-shadow:0 12px 26px rgba(214,0,109,.30);
+  }
+  .btn:active{transform:scale(.99)}
+  .presente{
+    display:flex;gap:12px;align-items:flex-start;background:var(--pink-soft);
+    border:1.5px dashed var(--pink);border-radius:16px;padding:14px 16px;margin-bottom:18px;
+  }
+  .presente .ico{font-size:22px;line-height:1.2}
+  .presente p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
+  .presente strong{color:var(--pink-strong)}
+
+  /* ---------- Sucesso / meu cartão ---------- */
+  .sucesso{
+    display:none;text-align:center;background:#fff;border:1px solid #fde4f0;
+    border-radius:var(--radius);padding:22px;margin-top:22px;
+    box-shadow:0 14px 34px rgba(214,0,109,.08);
+  }
+  .sucesso.visivel{display:block}
+  .sucesso .check{
+    width:56px;height:56px;border-radius:50%;margin:0 auto 10px;
+    background:var(--pink-soft);color:var(--pink-strong);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .sucesso .check svg{width:28px;height:28px}
+  .sucesso h2{font-family:"Playfair Display",serif;font-size:22px;margin:0 0 6px}
+  .sucesso p{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
+  .sucesso p strong{color:var(--pink-strong)}
+  .btn-claro{
+    margin-top:16px;width:100%;cursor:pointer;border-radius:14px;min-height:50px;
+    background:#fff;border:2px solid var(--pink-line);color:var(--pink-strong);
+    font-weight:600;font-size:15px;padding:12px 16px;
+  }
+
+  /* ---------- Como funciona ---------- */
+  .passos{margin-top:26px}
+  .passos h2{font-family:"Playfair Display",serif;font-size:21px;text-align:center;margin:0 0 16px}
+  .passo{display:flex;gap:14px;align-items:flex-start;padding:12px 2px}
+  .passo + .passo{border-top:1px solid #fde4f0}
+  .passo .n{
+    flex-shrink:0;width:38px;height:38px;border-radius:50%;
+    background:var(--pink);color:#fff;font-weight:700;font-size:16px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .passo h3{margin:2px 0 3px;font-size:15px}
+  .passo p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+
+  .regras{margin-top:20px;background:var(--pink-soft);border-radius:var(--radius);padding:20px 22px}
+  .regras h2{font-size:15px;margin:0 0 10px;color:var(--pink-strong);letter-spacing:.04em}
+  .regras ul{margin:0;padding-left:18px;color:var(--ink);font-size:13.5px;line-height:1.7}
+
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:28px;line-height:1.6}
+  footer .script{font-size:30px}
+  .oculto{display:none !important}
+  @media (max-width:380px){
+    .script{font-size:44px}
+    .selinhos{gap:7px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ======= TOPO ======= -->
+  <header class="topo">
+    <p class="script">Jéssica Fernandes</p>
+    <h1>Cartão Fidelidade</h1>
+    <p class="servico">Manicure &amp; Pedicure</p>
+    <div class="divisor"><span>✦</span></div>
+    <div class="premio">💅 Junte 10 selinhos e ganhe 1 unha grátis</div>
+  </header>
+
+  <!-- ======= CRIAR CARTÃO ======= -->
+  <section class="bloco" id="bloco-criar">
+    <h2>Crie seu cartão</h2>
+    <p class="sub">Preencha com seu nome e seu telefone. É rapidinho — e você já sai com o primeiro selinho no cartão.</p>
+
+    <div class="presente">
+      <span class="ico" aria-hidden="true">🎁</span>
+      <p><strong>Presente de boas-vindas:</strong> ao criar seu cartão, você já ganha <strong>1 selinho</strong> automaticamente.</p>
+    </div>
+
+    <form id="form-cartao" novalidate>
+      <div class="campo">
+        <label for="nome">Seu nome</label>
+        <input type="text" id="nome" name="nome" placeholder="Ex.: Maria Silva" autocomplete="name" />
+        <p class="erro" id="erro-nome">Escreva seu nome para criar o cartão.</p>
+      </div>
+      <div class="campo">
+        <label for="telefone">Seu telefone (WhatsApp)</label>
+        <input type="tel" id="telefone" name="telefone" placeholder="(00) 00000-0000" autocomplete="tel" inputmode="tel" />
+        <p class="erro" id="erro-telefone">Escreva seu telefone completo, com DDD.</p>
+      </div>
+      <button type="submit" class="btn">Criar meu cartão e ganhar 1 selinho</button>
+    </form>
+  </section>
+
+  <!-- ======= CONFIRMAÇÃO ======= -->
+  <section class="sucesso" id="bloco-sucesso" aria-live="polite">
+    <div class="check" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <h2>Cartão criado! 🎉</h2>
+    <p id="texto-sucesso">Prontinho! Seu cartão já nasceu com <strong>1 selinho</strong>. A cada visita, a Jéssica marca mais um selinho pra você — juntou 10, a próxima unha é <strong>grátis</strong>.</p>
+  </section>
+
+  <!-- ======= O CARTÃO ======= -->
+  <section class="cartao oculto" id="cartao" aria-label="Seu cartão fidelidade">
+    <div class="cartao-inner">
+      <div class="cartao-top">
+        <div>
+          <p class="rotulo">Cartão Fidelidade</p>
+          <p class="nome-marca">Jéssica Fernandes</p>
+        </div>
+        <div class="selo-gratis">10 selos<br>= 1 unha<br>grátis</div>
+      </div>
+
+      <div class="cliente">
+        <p class="quem">Cliente</p>
+        <p class="nome" id="cartao-nome">—</p>
+        <p class="tel" id="cartao-telefone">—</p>
+      </div>
+
+      <div class="selinhos" id="selinhos" role="img" aria-label="1 de 10 selinhos marcados"></div>
+
+      <div class="progresso">
+        <div class="linha"><span id="progresso-texto">1 de 10 selinhos</span><span id="progresso-falta">Faltam 9</span></div>
+        <div class="barra"><i id="barra-fill"></i></div>
+      </div>
+
+      <p class="rodape" id="cartao-rodape">Faltam 9 selinhos para sua unha grátis. Você consegue! 💖</p>
+    </div>
+  </section>
+
+  <button type="button" class="btn-claro oculto" id="btn-novo">Criar outro cartão</button>
+
+  <!-- ======= COMO FUNCIONA ======= -->
+  <section class="passos">
+    <h2>Como funciona</h2>
+    <div class="passo">
+      <div class="n">1</div>
+      <div>
+        <h3>Crie seu cartão</h3>
+        <p>Cadastre seu nome e telefone aqui nesta página. Você já ganha o 1º selinho de presente.</p>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="n">2</div>
+      <div>
+        <h3>Ganhe selinhos a cada visita</h3>
+        <p>Toda vez que você fizer a unha com a Jéssica, ela marca mais 1 selinho no seu cartão.</p>
+      </div>
+    </div>
+    <div class="passo">
+      <div class="n">3</div>
+      <div>
+        <h3>Juntou 10, ganhou!</h3>
+        <p>Com os 10 selinhos completos, você ganha 1 unha grátis. Depois, um cartão novinho começa pra você.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="regras">
+    <h2>REGRINHAS DO CARTÃO</h2>
+    <ul>
+      <li>Cada atendimento de unha vale 1 selinho.</li>
+      <li>Com 10 selinhos, você ganha 1 unha grátis.</li>
+      <li>O cartão é pessoal, no seu nome e no seu telefone — não dá pra passar pra outra pessoa.</li>
+      <li>Os selinhos são marcados pela Jéssica a cada visita.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p class="script">Jéssica Fernandes</p>
+    Manicure &amp; Pedicure<br>
+    Obrigada por ser nossa cliente! 💅
+  </footer>
+</div>
+
+<script>
+  /* ============================================================
+     LIGAÇÃO COM A PLANILHA DO GOOGLE
+     ------------------------------------------------------------
+     Quando a planilha estiver pronta, cole o link dela entre
+     as aspas da linha abaixo (no lugar do vazio) para ligar
+     este cartão à planilha. Por enquanto fica vazio.
+     ============================================================ */
+  var LINK_DA_PLANILHA = "";
+
+  var TOTAL_SELINHOS = 10;
+
+  // Estado do cartão nesta visita à página (nome, telefone e selinhos)
+  var cartaoAtual = null;
+
+  var form = document.getElementById('form-cartao');
+  var inputNome = document.getElementById('nome');
+  var inputTel = document.getElementById('telefone');
+  var erroNome = document.getElementById('erro-nome');
+  var erroTel = document.getElementById('erro-telefone');
+
+  // Ícone de esmalte usado dentro de cada selinho
+  var iconeEsmalte = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2h4v3h-4zM9.5 6h5c.8 2.3 2 3.9 2 6.6A4.5 4.5 0 0 1 12 17.1a4.5 4.5 0 0 1-4.5-4.5c0-2.7 1.2-4.3 2-6.6zM7 19.5h10V21a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z" transform="translate(0 -1) scale(0.95)"/></svg>';
+  var iconeCoracao = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" transform="scale(0.92) translate(1 1)"/></svg>';
+
+  // Máscara simples de telefone brasileiro: (00) 00000-0000
+  inputTel.addEventListener('input', function () {
+    var d = inputTel.value.replace(/\D/g, '').slice(0, 11);
+    var out = d;
+    if (d.length > 6) out = '(' + d.slice(0, 2) + ') ' + d.slice(2, d.length - 4) + '-' + d.slice(-4);
+    else if (d.length > 2) out = '(' + d.slice(0, 2) + ') ' + d.slice(2);
+    else if (d.length > 0) out = '(' + d;
+    inputTel.value = out;
+  });
+
+  function desenharSelinhos(qtd) {
+    var caixa = document.getElementById('selinhos');
+    caixa.innerHTML = '';
+    for (var i = 1; i <= TOTAL_SELINHOS; i++) {
+      var s = document.createElement('div');
+      var ehPremio = i === TOTAL_SELINHOS;
+      s.className = 'selo' + (i <= qtd ? ' cheio' : '') + (ehPremio ? ' premio-selo' : '');
+      s.innerHTML = ehPremio ? iconeCoracao : iconeEsmalte;
+      s.title = 'Selinho ' + i + (i <= qtd ? ' — marcado' : '');
+      caixa.appendChild(s);
+    }
+    caixa.setAttribute('aria-label', qtd + ' de ' + TOTAL_SELINHOS + ' selinhos marcados');
+
+    var faltam = TOTAL_SELINHOS - qtd;
+    document.getElementById('progresso-texto').textContent =
+      qtd + ' de ' + TOTAL_SELINHOS + (qtd === 1 ? ' selinho' : ' selinhos');
+    document.getElementById('progresso-falta').textContent =
+      faltam === 0 ? 'Completo! 🎉' : 'Faltam ' + faltam;
+    document.getElementById('barra-fill').style.width = (qtd / TOTAL_SELINHOS * 100) + '%';
+    document.getElementById('cartao-rodape').textContent =
+      faltam === 0
+        ? 'Você completou o cartão! Sua unha grátis te espera. 🎉'
+        : 'Faltam ' + faltam + (faltam === 1 ? ' selinho' : ' selinhos') + ' para sua unha grátis. Você consegue! 💖';
+  }
+
+  function mostrarCartao() {
+    document.getElementById('cartao-nome').textContent = cartaoAtual.nome;
+    document.getElementById('cartao-telefone').textContent = cartaoAtual.telefone;
+    document.getElementById('texto-sucesso').innerHTML =
+      'Prontinho, <strong>' + cartaoAtual.nome.split(' ')[0] + '</strong>! Seu cartão já nasceu com ' +
+      '<strong>1 selinho</strong>. A cada visita, a Jéssica marca mais um selinho pra você — juntou 10, a próxima unha é <strong>grátis</strong>.';
+    desenharSelinhos(cartaoAtual.selinhos);
+    document.getElementById('bloco-criar').classList.add('oculto');
+    document.getElementById('bloco-sucesso').classList.add('visivel');
+    var cartaoEl = document.getElementById('cartao');
+    cartaoEl.classList.remove('oculto');
+    document.getElementById('btn-novo').classList.remove('oculto');
+    cartaoEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var nome = inputNome.value.trim();
+    var digitos = inputTel.value.replace(/\D/g, '');
+
+    var okNome = nome.length >= 2;
+    var okTel = digitos.length >= 10;
+    erroNome.classList.toggle('visivel', !okNome);
+    erroTel.classList.toggle('visivel', !okTel);
+    if (!okNome || !okTel) return;
+
+    // Cria o cartão já com 1 selinho de boas-vindas
+    cartaoAtual = { nome: nome, telefone: inputTel.value, selinhos: 1 };
+
+    // Quando LINK_DA_PLANILHA for preenchido, é aqui que o
+    // cadastro da cliente será enviado para a planilha.
+    if (LINK_DA_PLANILHA) {
+      // Ligação com a planilha será ativada aqui.
+    }
+
+    mostrarCartao();
+  });
+
+  document.getElementById('btn-novo').addEventListener('click', function () {
+    cartaoAtual = null;
+    form.reset();
+    document.getElementById('bloco-sucesso').classList.remove('visivel');
+    document.getElementById('cartao').classList.add('oculto');
+    document.getElementById('btn-novo').classList.add('oculto');
+    document.getElementById('bloco-criar').classList.remove('oculto');
+    document.getElementById('bloco-criar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>
+</body>
+</html>
